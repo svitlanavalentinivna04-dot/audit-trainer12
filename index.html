@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажер: Документування в управлінській діяльності</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a5f;
+      --accent: #2b6cb0;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --err: #991b1b;
+      --err-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 24px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+    header p {
+      margin: 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .panel.active { display: block; }
+    h2 {
+      margin-top: 0;
+      font-size: 18px;
+      color: var(--primary);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 190px;
+      resize: vertical;
+    }
+    .doc-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      padding: 16px 18px;
+      border-radius: 6px;
+      margin: 14px 0 18px;
+      font-size: 14px;
+    }
+    .error-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fafbfc;
+    }
+    .error-item strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    button.action {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.secondary {
+      background: #475569;
+    }
+    .result {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .result.show { display: block; }
+    .result.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #86efac;
+    }
+    .result.err {
+      background: var(--err-bg);
+      color: var(--err);
+      border: 1px solid #fca5a5;
+    }
+    .summary-bar {
+      margin-top: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .score-badge {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Тренажер: Документування в управлінській діяльності</h1>
+    <p>Практична робота за ДСТУ 4163:2020 • Виконайте завдання та перевірте результат</p>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('t1', this)">Завдання 1. Класифікація</button>
+      <button class="tab-btn" onclick="openTab('t2', this)">Завдання 2. Аудит наказу</button>
+      <button class="tab-btn" onclick="openTab('t3', this)">Завдання 3. Доповідна записка</button>
+    </div>
+
+    <!-- ЗАВДАННЯ 1 -->
+    <section id="t1" class="panel active">
+      <h2>Завдання 1. Класифікація управлінських документів</h2>
+      <p>Розподіліть документи за системою документації (групою за призначенням) та визначте строк зберігання кожного.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 34%;">Назва документа</th>
+            <th style="width: 33%;">Система документації</th>
+            <th style="width: 33%;">Строк зберігання</th>
+          </tr>
+        </thead>
+        <tbody id="t1-body"></tbody>
+      </table>
+
+      <div class="actions">
+        <button class="action" onclick="checkTask1()">Перевірити Завдання 1</button>
+        <button class="action secondary" onclick="resetTask1()">Очистити</button>
+      </div>
+      <div id="t1-res" class="result"></div>
+    </section>
+
+    <!-- ЗАВДАННЯ 2 -->
+    <section id="t2" class="panel">
+      <h2>Завдання 2. Перевірка юридичної сили документа (пошук 5 помилок)</h2>
+      <p>Проаналізуйте проєкт наказу та зафіксуйте 5 порушень вимог ДСТУ 4163:2020 (що порушено і як має бути правильно).</p>
+
+      <div class="doc-box">
+        <div style="text-align:center; font-weight:700;">ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «МРІЯ»</div>
+        <div style="text-align:center; font-weight:700; margin-top:6px;">НАКАЗ</div>
+        <div>м. Дніпро</div>
+        <div style="font-weight:600; margin-top:6px;">Про організацію роботи та преміювання працівників</div>
+        <p style="margin:10px 0;">У зв’язку з успішним виконанням виробничого плану за IV квартал поточного року та активною участю працівників у підготовці звітності, —</p>
+        <div style="font-weight:700;">НАКАЗУЄМО:</div>
+        <ol style="margin:8px 0 10px 20px; padding:0;">
+          <li>Преміювати менеджера відділу збуту Івана Петренка в розмірі 3 000 грн за перевиконання квартального плану продажів.</li>
+          <li>Надати провідному бухгалтеру Олені Мельник додатковий вихідний день 18 грудня 2026 року за роботу у вихідний день згідно з поданою заявою.</li>
+          <li>Головному бухгалтеру забезпечити нарахування та виплату премії у встановлені строки.</li>
+          <li>Контроль за виконанням цього наказу покладаю на себе.</li>
+        </ol>
+        <div style="margin-top:12px;"><em>Підпис</em> /О. Ковальчук/</div>
+      </div>
+
+      <div id="t2-fields"></div>
+
+      <div class="actions">
+        <button class="action" onclick="checkTask2()">Перевірити Завдання 2</button>
+        <button class="action secondary" onclick="resetTask2()">Очистити</button>
+      </div>
+      <div id="t2-res" class="result"></div>
+    </section>
+
+    <!-- ЗАВДАННЯ 3 -->
+    <section id="t3" class="panel">
+      <h2>Завдання 3. Редагування та оформлення доповідної записки</h2>
+      <p>Відредагуйте текст доповідної записки в офіційно-діловому стилі та оформіть реквізити (установа: <strong>ТОВ «Агротехсервіс»</strong>, адресат: директору ТОВ «Агротехсервіс» <strong>Сергію БОНДАРЕНКУ</strong>, автор: секретар керівника <strong>Олена ТКАЧЕНКО</strong>, дата: поточна).</p>
+
+      <div class="doc-box">
+        <strong>Вихідний текст із помилками:</strong><br />
+        «Шановний Сергій Іванович! Хочу Вам поскаржитися, що у нас в приймальні зламався принтер Canon, який вже давно барахлить і жує бумагу. Через це я не можу нормально роздрукувати купу термінових наказів і договорів, і робота просто стоїть. Дуже прошу Вас швидше виділити гроші на ремонт цього принтера або купити новий, бо працювати так далі неможливо. Заздалегідь дякую!»
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label><strong>Назва установи та адресат:</strong></label>
+          <input type="text" id="t3-addr" placeholder="Наприклад: ТОВ «Агротехсервіс» / Директору ... Сергію БОНДАРЕНКУ" />
+        </div>
+        <div>
+          <label><strong>Дата та вид документа:</strong></label>
+          <input type="text" id="t3-meta" placeholder="Наприклад: 08.12.2026, ДОПОВІДНА ЗАПИСКА" />
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label><strong>Заголовок та відредагований текст доповідної записки:</strong></label>
+        <textarea id="t3-text" placeholder="Введіть заголовок та відредагований текст у діловому стилі..."></textarea>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label><strong>Підпис автора:</strong></label>
+        <input type="text" id="t3-sign" placeholder="Посада та прізвище й ім'я автора" />
+      </div>
+
+      <div class="actions">
+        <button class="action" onclick="checkTask3()">Перевірити Завдання 3</button>
+        <button class="action secondary" onclick="resetTask3()">Очистити</button>
+      </div>
+      <div id="t3-res" class="result"></div>
+    </section>
+
+    <div class="summary-bar">
+      <div>
+        <div class="score-badge" id="total-score">Орієнтовна оцінка: 0 / 12 балів</div>
+        <div style="font-size:13px; color:var(--muted);" id="total-note">Виконайте завдання та натисніть «Перевірити».</div>
+      </div>
+      <button class="action secondary" onclick="updateTotalScore()">Оновити підсумок</button>
+    </div>
+  </div>
+
+  <script>
+    const task1Data = [
+      { name: "1. Статут підприємства", sys: "org", term: "perm" },
+      { name: "2. Наказ про надання щорічної відпустки", sys: "hr", term: "long" },
+      { name: "3. Службовий лист-запит", sys: "info", term: "temp" },
+      { name: "4. Посадова інструкція секретаря", sys: "org", term: "perm" },
+      { name: "5. Протокол виробничої наради", sys: "info", term: "temp" },
+      { name: "6. Наказ про затвердження штатного розпису", sys: "disp", term: "perm" },
+      { name: "7. Доповідна записка", sys: "info", term: "temp" },
+      { name: "8. Особова картка працівника (форма № П-2)", sys: "hr", term: "long" }
+    ];
+
+    const sysOptions = `
+      <option value="">-- Оберіть систему --</option>
+      <option value="org">Організаційна</option>
+      <option value="disp">Розпорядча</option>
+      <option value="info">Інформаційно-довідкова</option>
+      <option value="hr">З кадрових питань (особового складу)</option>
+    `;
+
+    const termOptions = `
+      <option value="">-- Оберіть строк зберігання --</option>
+      <option value="perm">Постійний</option>
+      <option value="long">Тривалий (понад 10 років)</option>
+      <option value="temp">Тимчасового зберігання (до 10 років)</option>
+    `;
+
+    const t1Body = document.getElementById("t1-body");
+    task1Data.forEach((item, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.name}</td>
+        <td><select id="t1-sys-${idx}">${sysOptions}</select></td>
+        <td><select id="t1-term-${idx}">${termOptions}</select></td>
+      `;
+      t1Body.appendChild(tr);
+    });
+
+    const t2Fields = document.getElementById("t2-fields");
+    for (let i = 1; i <= 5; i++) {
+      const div = document.createElement("div");
+      div.className = "error-item";
+      div.innerHTML = `
+        <strong>Помилка ${i}</strong>
+        <div class="grid-2">
+          <input type="text" id="t2-err-${i}" placeholder="Яке порушення виявлено?" />
+          <input type="text" id="t2-fix-${i}" placeholder="Як оформити правильно за ДСТУ 4163:2020?" />
+        </div>
+      `;
+      t2Fields.appendChild(div);
+    }
+
+    let scores = { t1: 0, t2: 0, t3: 0 };
+
+    function openTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function checkTask1() {
+      let correct = 0;
+      task1Data.forEach((item, idx) => {
+        const s = document.getElementById(`t1-sys-${idx}`).value;
+        const t = document.getElementById(`t1-term-${idx}`).value;
+        if (s === item.sys) correct++;
+        if (t === item.term) correct++;
+      });
+      // Максимум 16 позицій -> переводимо у 4 бали за Завдання 1
+      const pts = Math.round((correct / 16) * 4);
+      scores.t1 = pts;
+      const res = document.getElementById("t1-res");
+      res.className = "result show " + (pts >= 3 ? "ok" : "err");
+      res.innerHTML = `Правильно заповнено позицій: <strong>${correct} із 16</strong>. Бал за Завдання 1: <strong>${pts} / 4</strong>.`;
+      updateTotalScore();
+    }
+
+    function resetTask1() {
+      task1Data.forEach((_, idx) => {
+        document.getElementById(`t1-sys-${idx}`).value = "";
+        document.getElementById(`t1-term-${idx}`).value = "";
+      });
+      scores.t1 = 0;
+      document.getElementById("t1-res").className = "result";
+      updateTotalScore();
+    }
+
+    function checkTask2() {
+      const checks = [
+        /дат/i,
+        /номер|реєстрац|індекс/i,
+        /наказуємо|наказую|однини|єдиноначальн/i,
+        /петренка|івана|прізвищ|ім’я|ім'я|порядок/i,
+        /підпис|ковальчук|посад/i
+      ];
+      const combined = [];
+      for (let i = 1; i <= 5; i++) {
+        const e = document.getElementById(`t2-err-${i}`).value.trim();
+        const f = document.getElementById(`t2-fix-${i}`).value.trim();
+        if (e || f) combined.push(`${e} ${f}`);
+      }
+      const fullText = combined.join(" | ");
+      let found = 0;
+      checks.forEach(rx => { if (rx.test(fullText)) found++; });
+      const pts = Math.min(4, Math.round((found / 5) * 4));
+      scores.t2 = pts;
+      const res = document.getElementById("t2-res");
+      res.className = "result show " + (pts >= 3 ? "ok" : "err");
+      res.innerHTML = `Розпізнано ключових порушень: <strong>${found} із 5</strong>. Бал за Завдання 2: <strong>${pts} / 4</strong>.`;
+      updateTotalScore();
+    }
+
+    function resetTask2() {
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`t2-err-${i}`).value = "";
+        document.getElementById(`t2-fix-${i}`).value = "";
+      }
+      scores.t2 = 0;
+      document.getElementById("t2-res").className = "result";
+      updateTotalScore();
+    }
+
+    function checkTask3() {
+      const addr = document.getElementById("t3-addr").value.trim();
+      const meta = document.getElementById("t3-meta").value.trim();
+      const text = document.getElementById("t3-text").value.trim();
+      const sign = document.getElementById("t3-sign").value.trim();
+
+      let pts = 0;
+      if (/агротехсервіс/i.test(addr) && /бондаренк/i.test(addr)) pts += 1;
+      if (/доповідна\s+записка/i.test(meta) && /\d{2}\.\d{2}\.\d{4}/.test(meta)) pts += 1;
+      const forbidden = /(поскаржитись|поскаржитися|барахлить|жує\s+бумагу|купу|гроші|заздалегідь\s+дякую)/i;
+      if (text.length > 40 && !forbidden.test(text) && /(принтер|canon)/i.test(text) && /(ремонт|придбан|нов)/i.test(text)) {
+        pts += 1;
+      }
+      if (/ткаченк/i.test(sign)) pts += 1;
+
+      const res = document.getElementById("t3-res");
+      res.className = "result show " + (pts >= 3 ? "ok" : "err");
+      res.innerHTML = `Бал за Завдання 3: <strong>${pts} / 4</strong>.`;
+      updateTotalScore();
+    }
+
+    function resetTask3() {
+      ["t3-addr", "t3-meta", "t3-text", "t3-sign"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      scores.t3 = 0;
+      document.getElementById("t3-res").className = "result";
+      updateTotalScore();
+    }
+
+    function updateTotalScore() {
+      const sum = scores.t1 + scores.t2 + scores.t3;
+      let level = "Початковий рівень";
+      if (sum >= 10) level = "Високий рівень";
+      else if (sum >= 7) level = "Достатній рівень";
+      else if (sum >= 4) level = "Середній рівень";
+
+      document.getElementById("total-score").textContent = `Орієнтовна оцінка: ${sum} / 12 балів`;
+      document.getElementById("total-note").textContent = `${level} (Завдання 1: ${scores.t1}, Завдання 2: ${scores.t2}, Завдання 3: ${scores.t3}).`;
+    }
+  </script>
+</body>
+</html>
+```[cite: 3]
